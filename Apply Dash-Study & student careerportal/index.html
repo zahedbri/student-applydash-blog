@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ApplyDash — Study & Student Career Portal</title>
+  <meta name="description" content="One-stop portal for students: study in the UK, Europe, Malaysia, China, UAE; blogs, assignments help, research proposals, accommodation, finance, apprenticeships, and part-time jobs with links." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%230ea5e9'/%3E%3Cpath d='M36 84l28-56 28 56H36z' fill='white'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { brand: { DEFAULT: '#0ea5e9', dark: '#0284c7' } },
+          boxShadow: { glow: '0 10px 25px -5px rgba(14,165,233,.4), 0 8px 10px -6px rgba(14,165,233,.3)' }
+        }
+      }
+    }
+  </script>
+  <!-- Alpine.js for simple interactivity -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800" x-data="appState()" x-init="init()">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <a href="#home" class="flex items-center gap-2 font-bold text-xl"><span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">A</span> ApplyDash</a>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a class="hover:text-brand" href="#about">About</a>
+        <a class="hover:text-brand" href="#mission">Mission</a>
+        <a class="hover:text-brand" href="#destinations">Destinations</a>
+        <a class="hover:text-brand" href="#services">Services</a>
+        <a class="hover:text-brand" href="#blog">Blog</a>
+        <a class="hover:text-brand" href="#market">Marketplace</a>
+        <a class="hover:text-brand" href="#resources">Resources</a>
+        <a class="hover:text-brand" href="#contact">Contact</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <template x-if="!user">
+          <div class="flex items-center gap-2">
+            <button @click="openModal('login')" class="text-sm px-3 py-2 rounded-lg hover:bg-slate-100">Log in</button>
+            <button @click="openModal('register')" class="text-sm px-3 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark shadow-glow">Register</button>
+          </div>
+        </template>
+        <template x-if="user">
+          <div class="flex items-center gap-3">
+            <span class="text-sm">Hi, <strong x-text="user.name"></strong></span>
+            <button @click="logout()" class="text-sm px-3 py-2 rounded-lg hover:bg-slate-100">Logout</button>
+          </div>
+        </template>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="home" class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-white to-slate-100"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 items-center">
+      <div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Your gateway to <span class="text-brand">study abroad</span> & a future-proof career</h1>
+        <p class="mt-4 text-lg text-slate-700">Guides, verified links, assignment & research support, accommodations, finance, apprenticeships, and student jobs — all in one single-page app.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#destinations" class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark shadow-glow">Explore Destinations</a>
+          <a href="#market" class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-white">Buy Student Services</a>
+        </div>
+        <p class="mt-4 text-sm text-slate-500">Contact: <a class="underline" href="mailto:applydash@gmail.com">applydash@gmail.com</a> · <a href="tel:+4407743726785" class="underline">+44 07743 726785</a></p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-glow">
+        <h2 class="font-semibold text-xl">Quick Apply</h2>
+        <p class="text-sm text-slate-600">Tell us your goal and we’ll reach back by email.</p>
+        <form name="quick-apply" method="POST" data-netlify="true" class="mt-4 grid gap-3">
+          <input type="hidden" name="form-name" value="quick-apply" />
+          <input required name="name" placeholder="Full name" class="px-4 py-3 rounded-xl border border-slate-300" />
+          <input required name="email" type="email" placeholder="Email" class="px-4 py-3 rounded-xl border border-slate-300" />
+          <select name="destination" class="px-4 py-3 rounded-xl border border-slate-300">
+            <option>UK</option>
+            <option>Europe (EU/EEA)</option>
+            <option>Malaysia</option>
+            <option>China</option>
+            <option>UAE</option>
+            <option>Other</option>
+          </select>
+          <textarea name="message" rows="3" placeholder="I want to study MSc Data Science starting Sept 2026…" class="px-4 py-3 rounded-xl border border-slate-300"></textarea>
+          <button class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark">Submit</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-16">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-3xl font-bold">About</h2>
+      <p class="mt-3 text-slate-700">ApplyDash is a student-first portal that curates trustworthy links and provides light-touch services for applications, assignments, research proposals, accommodation discovery, and career planning. We are not a university, but we connect you to official resources and provide optional paid support.</p>
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section id="mission" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-3xl font-bold">Mission</h2>
+      <p class="mt-3 text-slate-700">Our mission is to democratise access to higher education guidance for global students — transparent, link-rich, and affordable. We help you compare destinations, stay compliant with visa & finance rules, and build employability from day one.</p>
+      <ul class="mt-4 grid sm:grid-cols-2 gap-3 text-slate-700">
+        <li class="p-4 rounded-xl bg-slate-50 border">✔ Evidence-based blogs & checklists</li>
+        <li class="p-4 rounded-xl bg-slate-50 border">✔ Practical links to official portals</li>
+        <li class="p-4 rounded-xl bg-slate-50 border">✔ Student-friendly services & marketplace</li>
+        <li class="p-4 rounded-xl bg-slate-50 border">✔ Career pathways, apprenticeships & part-time jobs</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Destinations -->
+  <section id="destinations" class="py-16">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="text-3xl font-bold">Study Destinations</h2>
+        <p class="text-sm text-slate-600">Curated official links & guides</p>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- UK -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">United Kingdom</h3>
+          <p class="text-slate-700 mt-1">Admissions, visas, finance & accommodation.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://www.ucas.com/" target="_blank" rel="noopener">UCAS — Undergraduate admissions</a></li>
+            <li><a class="underline" href="https://www.gov.uk/student-finance" target="_blank" rel="noopener">GOV.UK — Student Finance (England)</a></li>
+            <li><a class="underline" href="https://www.ukcisa.org.uk/" target="_blank" rel="noopener">UKCISA — International student advice</a></li>
+            <li><a class="underline" href="https://www.student.com/" target="_blank" rel="noopener">Student.com — Accommodation</a></li>
+          </ul>
+        </article>
+        <!-- Europe -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">Europe (EU/EEA)</h3>
+          <p class="text-slate-700 mt-1">Compare programmes & scholarships across Europe.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://education.ec.europa.eu/study-in-europe" target="_blank" rel="noopener">EU — Study in Europe portal</a></li>
+            <li><a class="underline" href="https://eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en" target="_blank" rel="noopener">Erasmus Mundus — Joint Masters</a></li>
+            <li><a class="underline" href="https://www.eures.europa.eu/" target="_blank" rel="noopener">EURES — Jobs in Europe</a></li>
+            <li><a class="underline" href="https://www.uniplaces.com/" target="_blank" rel="noopener">Uniplaces — Accommodation</a></li>
+          </ul>
+        </article>
+        <!-- Malaysia -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">Malaysia</h3>
+          <p class="text-slate-700 mt-1">Fast-growing hub with English-taught courses.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://educationmalaysia.gov.my/" target="_blank" rel="noopener">Education Malaysia — EMGS</a></li>
+            <li><a class="underline" href="https://www.studyinthesunway.com/" target="_blank" rel="noopener">Study in Malaysia — General info</a></li>
+            <li><a class="underline" href="https://amberstudent.com/" target="_blank" rel="noopener">Amberstudent — Accommodation</a></li>
+          </ul>
+        </article>
+        <!-- China -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">China</h3>
+          <p class="text-slate-700 mt-1">Scholarships & top research universities.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://www.campuschina.org/" target="_blank" rel="noopener">CSC — Chinese Government Scholarships</a></li>
+            <li><a class="underline" href="https://www.china-admissions.com/" target="_blank" rel="noopener">China Admissions — Program search</a></li>
+            <li><a class="underline" href="https://www.booking.com/" target="_blank" rel="noopener">Short-stay search (Booking)</a></li>
+          </ul>
+        </article>
+        <!-- UAE -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">United Arab Emirates</h3>
+          <p class="text-slate-700 mt-1">Regional hub for business & technology.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://u.ae/en/information-and-services/education/higher-education" target="_blank" rel="noopener">UAE Gov — Higher Education</a></li>
+            <li><a class="underline" href="https://www.mohre.gov.ae/" target="_blank" rel="noopener">MOHRE — Work & permits</a></li>
+            <li><a class="underline" href="https://www.bayt.com/" target="_blank" rel="noopener">Bayt — Jobs</a></li>
+          </ul>
+        </article>
+        <!-- Other -->
+        <article class="p-6 bg-white rounded-2xl border hover:shadow-glow transition">
+          <h3 class="font-semibold text-xl">Other Popular Destinations</h3>
+          <p class="text-slate-700 mt-1">Canada, USA, Australia, New Zealand & more.</p>
+          <ul class="list-disc pl-5 mt-3 space-y-1 text-sm">
+            <li><a class="underline" href="https://educationnewzealand.govt.nz/" target="_blank" rel="noopener">Study in New Zealand</a></li>
+            <li><a class="underline" href="https://www.education.gov.au/" target="_blank" rel="noopener">Study in Australia</a></li>
+            <li><a class="underline" href="https://educationusa.state.gov/" target="_blank" rel="noopener">EducationUSA</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services / Marketplace preview -->
+  <section id="services" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="text-3xl font-bold">Student Services</h2>
+        <a href="#market" class="text-brand underline">Visit Marketplace →</a>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <template x-for="s in services">
+          <div class="p-6 bg-slate-50 rounded-2xl border flex flex-col">
+            <h3 class="font-semibold text-lg" x-text="s.name"></h3>
+            <p class="text-sm text-slate-700 mt-1" x-text="s.desc"></p>
+            <div class="mt-4 flex items-center justify-between">
+              <span class="font-semibold" x-text="formatPrice(s.price)"></span>
+              <button @click="addToCart(s)" class="px-3 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark">Add to cart</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog -->
+  <section id="blog" class="py-16">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="text-3xl font-bold">Blog</h2>
+        <button @click="openModal('newPost')" class="px-4 py-2 rounded-lg border hover:bg-white" x-show="user">New Post</button>
+      </div>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="blogList">
+        <template x-for="post in posts" :key="post.id">
+          <article class="bg-white rounded-2xl border hover:shadow-glow transition p-6 flex flex-col">
+            <h3 class="font-semibold text-xl" x-text="post.title"></h3>
+            <p class="text-xs text-slate-500 mt-1" x-text="formatDate(post.date)"></p>
+            <p class="mt-3 text-slate-700 line-clamp-4" x-text="post.excerpt"></p>
+            <button @click="openPost(post)" class="mt-4 text-brand underline self-start">Read more</button>
+          </article>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marketplace -->
+  <section id="market" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-start justify-between gap-6 flex-col lg:flex-row">
+        <div class="flex-1">
+          <h2 class="text-3xl font-bold">Marketplace</h2>
+          <p class="text-slate-700 mt-2">Register, log in and purchase student services. (Demo only — front-end cart.)</p>
+          <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="s in services">
+              <div class="p-6 bg-slate-50 rounded-2xl border flex flex-col">
+                <h3 class="font-semibold" x-text="s.name"></h3>
+                <p class="text-sm text-slate-700 mt-1" x-text="s.desc"></p>
+                <div class="mt-4 flex items-center justify-between">
+                  <span class="font-semibold" x-text="formatPrice(s.price)"></span>
+                  <button @click="addToCart(s)" class="px-3 py-2 rounded-lg bg-brand text-white hover:bg-brand-dark">Add to cart</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <!-- Cart -->
+        <aside class="w-full lg:w-96 bg-white border rounded-2xl p-6 h-max sticky top-24">
+          <h3 class="font-semibold text-xl">Your Cart</h3>
+          <template x-if="cart.length === 0"><p class="text-sm text-slate-600 mt-2">No items yet.</p></template>
+          <ul class="divide-y mt-4" x-show="cart.length">
+            <template x-for="item in cart" :key="item.id">
+              <li class="py-3 flex items-center justify-between">
+                <div>
+                  <p class="font-medium" x-text="item.name"></p>
+                  <p class="text-xs text-slate-500" x-text="formatPrice(item.price)"></p>
+                </div>
+                <button class="text-sm text-red-600 hover:underline" @click="removeFromCart(item.id)">Remove</button>
+              </li>
+            </template>
+          </ul>
+          <div class="mt-4 flex items-center justify-between" x-show="cart.length">
+            <span class="font-semibold">Total</span>
+            <span class="font-semibold" x-text="formatPrice(cartTotal)"></span>
+          </div>
+          <button class="mt-4 w-full px-4 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark" @click="checkout()">Checkout (Demo)</button>
+          <p class="text-xs text-slate-500 mt-2">In production, connect Stripe/PayPal on your own serverless functions.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resources -->
+  <section id="resources" class="py-16">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-3xl font-bold">Resources & Links</h2>
+      <div class="mt-6 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Student Finance</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="https://www.gov.uk/student-finance">England — Student Finance</a></li>
+            <li><a class="underline" target="_blank" href="https://www.saas.gov.uk/">Scotland — SAAS</a></li>
+            <li><a class="underline" target="_blank" href="https://www.studentfinancewales.co.uk/">Wales — Student Finance Wales</a></li>
+            <li><a class="underline" target="_blank" href="https://www.studentfinanceni.co.uk/">Northern Ireland — Student Finance NI</a></li>
+            <li><a class="underline" target="_blank" href="https://www.daad.de/en/">DAAD — Germany Scholarships</a></li>
+          </ul>
+        </div>
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Apprenticeships</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="https://www.apprenticeships.gov.uk/">England — Find an apprenticeship</a></li>
+            <li><a class="underline" target="_blank" href="https://www.myworldofwork.co.uk/modern-apprenticeships">Scotland — Modern Apprenticeships</a></li>
+            <li><a class="underline" target="_blank" href="https://www.eures.europa.eu/">EU — EURES</a></li>
+          </ul>
+        </div>
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Part-time Jobs & Careers</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="https://www.prospects.ac.uk/">Prospects — Graduate careers</a></li>
+            <li><a class="underline" target="_blank" href="https://uk.indeed.com/">Indeed UK</a></li>
+            <li><a class="underline" target="_blank" href="https://www.linkedin.com/jobs/">LinkedIn Jobs</a></li>
+            <li><a class="underline" target="_blank" href="https://www.ratemyplacement.co.uk/">RateMyPlacement — Internships</a></li>
+          </ul>
+        </div>
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Accommodation</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="https://www.student.com/">Student.com</a></li>
+            <li><a class="underline" target="_blank" href="https://www.uniplaces.com/">Uniplaces</a></li>
+            <li><a class="underline" target="_blank" href="https://www.amberstudent.com/">Amberstudent</a></li>
+            <li><a class="underline" target="_blank" href="https://www.spareroom.co.uk/">SpareRoom UK</a></li>
+          </ul>
+        </div>
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Assignments & Research</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="#market">Purchase support services (ApplyDash)</a></li>
+            <li><a class="underline" target="_blank" href="https://www.zotero.org/">Zotero — Referencing tool</a></li>
+            <li><a class="underline" target="_blank" href="https://scholar.google.com/">Google Scholar — Literature</a></li>
+          </ul>
+        </div>
+        <div class="p-6 bg-white rounded-2xl border">
+          <h3 class="font-semibold">Visas & Guidance</h3>
+          <ul class="list-disc pl-5 mt-2 space-y-1 text-sm">
+            <li><a class="underline" target="_blank" href="https://www.gov.uk/student-visa">UK — Student visa</a></li>
+            <li><a class="underline" target="_blank" href="https://immigration-portal.ec.europa.eu/">EU — Immigration Portal</a></li>
+            <li><a class="underline" target="_blank" href="https://educationmalaysia.gov.my/visa/">Malaysia — Student visa</a></li>
+            <li><a class="underline" target="_blank" href="https://u.ae/en/information-and-services/education/higher-education">UAE — Higher education</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-5xl mx-auto px-4">
+      <h2 class="text-3xl font-bold">Contact</h2>
+      <p class="mt-2 text-slate-700">Email <a class="underline" href="mailto:applydash@gmail.com">applydash@gmail.com</a> or call <a class="underline" href="tel:+4407743726785">+44 07743 726785</a>. Or use the form below.</p>
+
+      <form name="contact" method="POST" data-netlify="true" class="mt-6 grid gap-3 bg-slate-50 p-6 rounded-2xl border">
+        <input type="hidden" name="form-name" value="contact" />
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input required name="name" placeholder="Your name" class="px-4 py-3 rounded-xl border border-slate-300" />
+          <input required type="email" name="email" placeholder="Email" class="px-4 py-3 rounded-xl border border-slate-300" />
+        </div>
+        <input name="topic" placeholder="Topic (Admissions, Accommodation, Finance, Jobs...)" class="px-4 py-3 rounded-xl border border-slate-300" />
+        <textarea required name="message" rows="5" placeholder="Write your message…" class="px-4 py-3 rounded-xl border border-slate-300"></textarea>
+        <button class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark w-max">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="py-10">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-sm">© <span x-text="new Date().getFullYear()"></span> ApplyDash. All rights reserved.</p>
+      <nav class="text-sm flex gap-4">
+        <a href="#about" class="underline">About</a>
+        <a href="#mission" class="underline">Mission</a>
+        <a href="#blog" class="underline">Blog</a>
+        <a href="#contact" class="underline">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- MODALS -->
+  <div x-show="modal==='login'" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" x-cloak>
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-xl">Log in</h3>
+        <button @click="closeModal()" class="text-slate-500">✕</button>
+      </div>
+      <form @submit.prevent="login($event)" class="mt-4 grid gap-3">
+        <input required name="email" type="email" placeholder="Email" class="px-4 py-3 rounded-xl border" />
+        <input required name="password" type="password" placeholder="Password" class="px-4 py-3 rounded-xl border" />
+        <button class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark">Log in</button>
+      </form>
+      <p class="text-xs text-slate-500 mt-3">No account? <a class="underline" href="#" @click.prevent="openModal('register')">Register</a></p>
+    </div>
+  </div>
+
+  <div x-show="modal==='register'" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" x-cloak>
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-xl">Create account</h3>
+        <button @click="closeModal()" class="text-slate-500">✕</button>
+      </div>
+      <form @submit.prevent="register($event)" class="mt-4 grid gap-3">
+        <input required name="name" placeholder="Your name" class="px-4 py-3 rounded-xl border" />
+        <input required name="email" type="email" placeholder="Email" class="px-4 py-3 rounded-xl border" />
+        <input required name="password" type="password" placeholder="Password (min 6 chars)" class="px-4 py-3 rounded-xl border" />
+        <button class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <div x-show="modal==='newPost'" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" x-cloak>
+    <div class="bg-white rounded-2xl p-6 w-full max-w-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-xl">New Blog Post</h3>
+        <button @click="closeModal()" class="text-slate-500">✕</button>
+      </div>
+      <form @submit.prevent="createPost($event)" class="mt-4 grid gap-3">
+        <input required name="title" placeholder="Post title" class="px-4 py-3 rounded-xl border" />
+        <textarea required name="content" rows="8" placeholder="Write your post… (Markdown supported)" class="px-4 py-3 rounded-xl border"></textarea>
+        <button class="px-5 py-3 rounded-xl bg-brand text-white hover:bg-brand-dark">Publish</button>
+      </form>
+    </div>
+  </div>
+
+  <div x-show="modal==='post'" @keydown.escape.window="closeModal()" class="fixed inset-0 z-[100] overflow-y-auto bg-black/40 p-4" x-cloak>
+    <div class="bg-white rounded-2xl p-6 w-full max-w-3xl mx-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-2xl" x-text="activePost?.title"></h3>
+        <button @click="closeModal()" class="text-slate-500">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mt-1" x-text="formatDate(activePost?.date)"></p>
+      <article class="prose prose-slate mt-4" x-html="renderMarkdown(activePost?.content)"></article>
+    </div>
+  </div>
+
+  <!-- App State -->
+  <script>
+    function appState(){
+      return {
+        user: null,
+        modal: null,
+        services: [
+          {id:'svc1', name:'Assignment Coaching (per hour)', price: 35, desc:'One-to-one guidance, planning & feedback. No ghostwriting.'},
+          {id:'svc2', name:'Research Proposal Review', price: 79, desc:'Structure, aims, methodology & referencing review.'},
+          {id:'svc3', name:'Personal Statement Polish', price: 59, desc:'Targeted edits and impact suggestions for applications.'},
+          {id:'svc4', name:'CV & LinkedIn Tune-up', price: 39, desc:'ATS-friendly CV + quick LinkedIn refresh.'},
+          {id:'svc5', name:'Accommodation Finder', price: 29, desc:'Curated options near campus + contact templates.'},
+          {id:'svc6', name:'Scholarship Strategy Call (30m)', price: 25, desc:'Short call to map merit- & needs-based options.'}
+        ],
+        cart: [],
+        posts: [],
+        activePost: null,
+        get cartTotal(){ return this.cart.reduce((s,i)=>s+i.price,0); },
+        formatPrice(v){ return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(v); },
+        formatDate(d){ return new Date(d).toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'}); },
+        openModal(name){ this.modal = name; },
+        closeModal(){ this.modal = null; },
+        addToCart(s){ this.cart.push({...s}); this.persist(); alert('Added to cart'); },
+        removeFromCart(id){ this.cart = this.cart.filter(i=>i.id!==id); this.persist(); },
+        checkout(){ if(!this.user){ this.openModal('login'); return; } alert('Demo checkout — connect payments in production. We\'ll email a proforma invoice.'); },
+        register(e){ const fd=new FormData(e.target); const name=fd.get('name'); const email=fd.get('email'); const pw=fd.get('password'); if(pw.length<6){alert('Password too short');return;} const users=JSON.parse(localStorage.getItem('users')||'{}'); if(users[email]){alert('Email already registered');return;} users[email]={name,email,pw}; localStorage.setItem('users',JSON.stringify(users)); this.user={name,email}; localStorage.setItem('user',JSON.stringify(this.user)); this.closeModal(); },
+        login(e){ const fd=new FormData(e.target); const email=fd.get('email'); const pw=fd.get('password'); const users=JSON.parse(localStorage.getItem('users')||'{}'); if(!users[email]||users[email].pw!==pw){alert('Invalid credentials');return;} this.user={name:users[email].name,email}; localStorage.setItem('user',JSON.stringify(this.user)); this.closeModal(); },
+        logout(){ this.user=null; localStorage.removeItem('user'); },
+        createPost(e){ const fd=new FormData(e.target); const title=fd.get('title'); const content=fd.get('content'); const post={id:crypto.randomUUID(), title, content, excerpt: content.slice(0,200)+'…', date: new Date().toISOString(), author:this.user?.name||'Admin'}; this.posts.unshift(post); this.persist(); this.closeModal(); },
+        openPost(post){ this.activePost = post; this.openModal('post'); },
+        renderMarkdown(md){
+          if(!md) return '';
+          // Minimal Markdown renderer (headings, bold, italics, links, line breaks)
+          const esc = s => s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+          let html = esc(md)
+            .replace(/^###### (.*$)/gim,'<h6>$1</h6>')
+            .replace(/^##### (.*$)/gim,'<h5>$1</h5>')
+            .replace(/^#### (.*$)/gim,'<h4>$1</h4>')
+            .replace(/^### (.*$)/gim,'<h3>$1</h3>')
+            .replace(/^## (.*$)/gim,'<h2>$1</h2>')
+            .replace(/^# (.*$)/gim,'<h1>$1</h1>')
+            .replace(/\*\*(.*?)\*\*/gim,'<strong>$1</strong>')
+            .replace(/\*(.*?)\*/gim,'<em>$1</em>')
+            .replace(/\[(.*?)\]\((.*?)\)/gim,'<a class="underline" href="$2" target="_blank" rel="noopener">$1<\/a>')
+            .replace(/\n/g,'<br />');
+          return html;
+        },
+        persist(){ localStorage.setItem('cart', JSON.stringify(this.cart)); localStorage.setItem('posts', JSON.stringify(this.posts)); },
+        init(){
+          this.user = JSON.parse(localStorage.getItem('user')||'null');
+          this.cart = JSON.parse(localStorage.getItem('cart')||'[]');
+          this.posts = JSON.parse(localStorage.getItem('posts')||'[]');
+          if(this.posts.length===0){
+            this.posts = [
+              {id:'p1', title:'Step‑by‑step: UK Student Visa (High level)', date:new Date().toISOString(), excerpt:'Check your CAS, TB test (where required), proof of funds, and pay your IHS before applying online…', content:'# UK Student Visa (Overview)\n\nThis is a high-level checklist. Always verify on **gov.uk**.\n\n1. Offer + CAS from your university.\n2. TB test if your country requires it.\n3. Proof of funds & maintenance.\n4. Pay Immigration Health Surcharge (IHS).\n5. Apply online and book biometrics.\n\nLinks: [Student visa](https://www.gov.uk/student-visa).'},
+              {id:'p2', title:'Find accommodation fast in Europe', date:new Date().toISOString(), excerpt:'Start with official university housing, then expand to trusted platforms (Uniplaces, Student.com)…', content:'## Fast housing tips\n- Apply for university halls early.\n- Join official Facebook groups.\n- Verify contracts and deposits.\n\nTry: [Uniplaces](https://www.uniplaces.com/) and [Student.com](https://www.student.com/)'}
+            ];
+          }
+          this.persist();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
